@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="wb-container" style="margin-top:28px; margin-bottom:48px; max-width:900px;">
+  <div class="wb-box">
+    <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:20px;">
+      <div><h2 style="font-size:1.3rem;">Пользователь: {{ managed_user.company_name }}</h2><div style="color:#767686; font-size:.85rem;">@{{ managed_user.username }} · {{ managed_user.role }}</div></div>
+      <a href="{{ url_for('dashboard') }}" class="btn-wb-soft" style="width:auto; padding:0 14px;">В кабинет</a>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:20px;">
+      <div style="background:#f5f5f8; padding:12px; border-radius:10px;">Телефон: <strong>{{ managed_user.phone or 'не указан' }}</strong></div>
+      <div style="background:#f5f5f8; padding:12px; border-radius:10px;">Почта: <strong>{{ managed_user.email or 'не указана' }}</strong></div>
+      <div style="background:#f5f5f8; padding:12px; border-radius:10px;">Статус: <strong>{{ 'Заблокирован' if managed_user.is_blocked else 'Активен' }}</strong></div>
+    </div>
+    {% if managed_user.role != 'admin' %}
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px;">
+      <form method="POST" action="{{ url_for('toggle_block', uid=managed_user.ID_Users) }}"><button class="btn-wb-soft" style="width:auto;">{{ 'Разблокировать' if managed_user.is_blocked else 'Заблокировать' }}</button></form>
+      <form method="POST" action="{{ url_for('delete_user', uid=managed_user.ID_Users) }}" onsubmit="return confirm('Удалить пользователя и связанные данные?');"><button class="btn-wb-danger">Удалить пользователя</button></form>
+    </div>
+    {% endif %}
+    <h3 style="font-size:1rem; margin:18px 0 10px;">Объявления ({{ products|length }})</h3>
+    {% for product in products %}<div style="padding:10px 0; border-top:1px solid #e3e9df;"><a href="{{ url_for('product_detail', pid=product.ID_Products) }}">{{ product.title }}</a> · {{ product.moderation_status }}</div>{% else %}<p style="color:#767686;">Объявлений нет.</p>{% endfor %}
+    <h3 style="font-size:1rem; margin:18px 0 10px;">Чаты ({{ chats|length }})</h3>
+    {% for chat in chats %}<a href="{{ url_for('chat_room', room_id=chat.ID_ChatRooms) }}" style="display:block; padding:10px 0; border-top:1px solid #e3e9df;">Открыть чат №{{ chat.ID_ChatRooms }}</a>{% else %}<p style="color:#767686;">Чатов нет.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}
